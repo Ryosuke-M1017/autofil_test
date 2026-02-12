@@ -48,7 +48,7 @@
         }
 
         /* 数式テキスト */
-        .formula-text { font-family: 'Courier New', Courier, monospace; font-weight: bold; color: #1e40af; }
+        .formula-text { font-family: 'Courier New', Courier, monospace; font-weight: bold; color: #1e40af; font-size: 0.75rem; }
         
         /* カーソルアニメーション */
         .fake-cursor {
@@ -69,6 +69,9 @@
             100% { transform: scale(1); }
         }
         .pulse { animation: pulse 1.5s infinite; }
+        
+        .mixed-ref-card { transition: all 0.3s ease; }
+        .mixed-ref-card:hover { transform: translateY(-5px); }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -209,12 +212,99 @@
             </div>
         </section>
 
+        <!-- Concept 3: Advanced Absolute (Mixed) -->
+        <section class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="p-6 bg-indigo-600 text-white flex justify-between items-center shadow-lg">
+                <div>
+                    <h2 class="text-2xl font-bold flex items-center mb-1">
+                        <span class="mr-2">🎓</span> 3. 絶対参照の応用（複合参照）
+                    </h2>
+                    <p class="text-indigo-100 text-sm italic">「行だけ」「列だけ」を固定するプロの技</p>
+                </div>
+                <div class="hidden md:block text-4xl opacity-20 font-black">ADVANCED</div>
+            </div>
+
+            <div class="p-8 space-y-8">
+                <div class="bg-indigo-50 p-6 rounded-2xl border-l-8 border-indigo-500 shadow-sm">
+                    <h3 class="font-bold text-indigo-900 text-lg mb-4 text-center underline italic">ドルマーク（$）の場所で固定される場所が変わる！</h3>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="mixed-ref-card bg-white p-4 rounded-xl border border-indigo-200 shadow-sm text-center">
+                            <div class="bg-indigo-100 py-1 rounded-lg font-mono font-bold text-indigo-800 mb-2">$A$1</div>
+                            <p class="text-xs font-bold text-slate-600">【完全絶対参照】</p>
+                            <p class="text-xs text-slate-500 mt-1">列も行もガッチリ固定！</p>
+                        </div>
+                        <div class="mixed-ref-card bg-white p-4 rounded-xl border border-indigo-200 shadow-sm text-center">
+                            <div class="bg-blue-50 py-1 rounded-lg font-mono font-bold text-blue-800 mb-2">A$1</div>
+                            <p class="text-xs font-bold text-slate-600">【行固定】</p>
+                            <p class="text-xs text-slate-500 mt-1">行番号（1）の前に$。<br>列はコピーで変わる。</p>
+                        </div>
+                        <div class="mixed-ref-card bg-white p-4 rounded-xl border border-indigo-200 shadow-sm text-center">
+                            <div class="bg-green-50 py-1 rounded-lg font-mono font-bold text-green-800 mb-2">$A1</div>
+                            <p class="text-xs font-bold text-slate-600">【列固定】</p>
+                            <p class="text-xs text-slate-500 mt-1">列文字（A）の前に$。<br>行はコピーで変わる。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study: Sales Calculation -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-slate-800 flex items-center">
+                        <span class="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center mr-2 text-sm">例</span>
+                        税込み売上の計算（税率を絶対参照）
+                    </h3>
+                    <div class="overflow-x-auto bg-slate-100 p-4 rounded-xl">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr>
+                                    <th class="cell cell-header">A(商品)</th>
+                                    <th class="cell cell-header">B(単価)</th>
+                                    <th class="cell cell-header">C(数量)</th>
+                                    <th class="cell cell-header w-48">D(売上式)</th>
+                                    <th class="cell cell-header">E(税率10%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="cell text-xs">商品A</td>
+                                    <td class="cell">1000</td>
+                                    <td class="cell">5</td>
+                                    <td class="cell cell-selected show-handle" id="sales-d2">
+                                        <span class="formula-text">=B2*C2*(1+$E$1)</span>
+                                        <div class="fill-handle" id="handle-sales"></div>
+                                        <div id="autofill-box-sales" class="autofill-border"></div>
+                                    </td>
+                                    <td class="cell bg-red-50 border-2 border-red-400 font-bold text-red-600 text-xs">0.1 (E1)</td>
+                                </tr>
+                                <tr>
+                                    <td class="cell text-xs">商品B</td>
+                                    <td class="cell">1500</td>
+                                    <td class="cell">3</td>
+                                    <td class="cell" id="sales-d3"></td>
+                                    <td class="cell text-slate-300">...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row gap-4 items-center justify-center mt-6">
+                        <button id="sales-btn" onclick="toggleSalesAnimation()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-2xl font-black text-lg shadow-xl flex items-center gap-2 transition-all hover:scale-105">
+                            <span id="sales-btn-icon">💰</span> <span id="sales-btn-text">売上計算をオートフィル</span>
+                        </button>
+                    </div>
+                    
+                    <div id="sales-status" class="bg-slate-50 p-4 rounded-xl text-center text-sm font-bold text-indigo-700 border border-indigo-100 min-h-[60px] flex items-center justify-center">
+                        商品Aの売上式（D2）をコピーして、商品Bも正しく計算できるかな？
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Shortcut Tip -->
         <footer class="text-center pb-12">
             <div class="inline-block bg-slate-800 text-white px-8 py-6 rounded-3xl shadow-2xl transform rotate-1 border-4 border-yellow-400">
                 <p class="text-yellow-400 font-black text-2xl mb-2 italic">SUPER TIP</p>
                 <p class="text-lg">数式を書いてる途中で <kbd class="bg-slate-600 px-3 py-1 rounded-lg border-b-4 border-slate-900 mx-1 text-white font-mono">F4</kbd> キー！</p>
-                <p class="text-slate-400 text-sm mt-3 font-bold">一瞬で「絶対参照（$マーク）」に切り替わります。</p>
+                <p class="text-slate-400 text-sm mt-3 font-bold">一瞬で「相対 → 絶対 → 行固定 → 列固定」と切り替わります。</p>
             </div>
         </footer>
     </div>
@@ -224,17 +314,17 @@
         let isRelFinished = false;
         let isAbsAnimating = false;
         let isAbsFinished = false;
+        let isSalesAnimating = false;
+        let isSalesFinished = false;
 
         async function toggleRelativeAnimation() {
             if (isRelAnimating) return;
-            
             const btnText = document.getElementById('rel-btn-text');
             const btnIcon = document.getElementById('rel-btn-icon');
             const status = document.getElementById('rel-status');
             const cursor = document.getElementById('fake-cursor');
             const handle = document.getElementById('handle-element');
             const box = document.getElementById('autofill-box');
-            
             const b1 = document.getElementById('rel-b1');
             const b2 = document.getElementById('rel-b2');
             const b3 = document.getElementById('rel-b3');
@@ -242,17 +332,12 @@
             const a3 = document.getElementById('rel-a3');
 
             if (isRelFinished) {
-                b2.innerHTML = '';
-                b3.innerHTML = '';
+                b2.innerHTML = ''; b3.innerHTML = '';
                 b1.classList.add('show-handle');
-                b2.classList.remove('cell-selected');
-                b3.classList.remove('cell-selected');
-                a2.classList.remove('cell-target-highlight');
-                a3.classList.remove('cell-target-highlight');
-                box.style.display = 'none';
-                box.style.height = '100%';
-                btnText.innerText = "オートフィルを再現する";
-                btnIcon.innerText = "🖱️";
+                b2.classList.remove('cell-selected'); b3.classList.remove('cell-selected');
+                a2.classList.remove('cell-target-highlight'); a3.classList.remove('cell-target-highlight');
+                box.style.display = 'none'; box.style.height = '100%';
+                btnText.innerText = "オートフィルを再現する"; btnIcon.innerText = "🖱️";
                 status.innerText = "リセットしました。";
                 isRelFinished = false;
                 return;
@@ -260,46 +345,30 @@
 
             isRelAnimating = true;
             status.innerText = "青い丸（フィルハンドル）にマウスを合わせます...";
-            
             const handleRect = handle.getBoundingClientRect();
             const gridRect = document.getElementById('spreadsheet-grid').getBoundingClientRect();
-            
             cursor.style.opacity = '1';
             cursor.style.left = (handleRect.left - gridRect.left + 5) + 'px';
             cursor.style.top = (handleRect.top - gridRect.top + 5) + 'px';
-
             await wait(800);
-            
             status.innerText = "クリックして下にドラッグ！";
             box.style.display = 'block';
             await wait(100);
-            
             box.style.height = '300%'; 
             cursor.style.top = (handleRect.top - gridRect.top + 105) + 'px';
-            
             await wait(700);
-            
             cursor.style.opacity = '0';
             box.style.display = 'none';
-            b2.innerHTML = '<span class="formula-text">=A2</span>';
-            b2.classList.add('cell-selected');
-            b3.innerHTML = '<span class="formula-text">=A3</span>';
-            b3.classList.add('cell-selected');
-            
-            a2.classList.add('cell-target-highlight');
-            a3.classList.add('cell-target-highlight');
-            
+            b2.innerHTML = '<span class="formula-text">=A2</span>'; b2.classList.add('cell-selected');
+            b3.innerHTML = '<span class="formula-text">=A3</span>'; b3.classList.add('cell-selected');
+            a2.classList.add('cell-target-highlight'); a3.classList.add('cell-target-highlight');
             status.innerHTML = "参照が自動で <span class='text-blue-800 underline'>=A2, =A3</span> に変化しました！";
-            btnText.innerText = "リセットする";
-            btnIcon.innerText = "🔄";
-            
-            isRelAnimating = false;
-            isRelFinished = true;
+            btnText.innerText = "リセットする"; btnIcon.innerText = "🔄";
+            isRelAnimating = false; isRelFinished = true;
         }
 
         async function toggleAbsoluteAnimation() {
             if (isAbsAnimating) return;
-            
             const btnText = document.getElementById('abs-btn-text');
             const btnIcon = document.getElementById('abs-btn-icon');
             const status = document.getElementById('abs-status');
@@ -310,13 +379,10 @@
             const b3 = document.getElementById('abs-b3');
 
             if (isAbsFinished) {
-                b3.innerHTML = '';
-                b3.classList.remove('cell-selected');
+                b3.innerHTML = ''; b3.classList.remove('cell-selected');
                 target.classList.remove('pulse', 'ring-4', 'ring-red-400');
-                box.style.display = 'none';
-                box.style.height = '100%';
-                btnText.innerText = "オートフィルを再現する";
-                btnIcon.innerText = "📍";
+                box.style.display = 'none'; box.style.height = '100%';
+                btnText.innerText = "オートフィルを再現する"; btnIcon.innerText = "📍";
                 status.innerText = "リセットしました。";
                 isAbsFinished = false;
                 return;
@@ -324,35 +390,55 @@
 
             isAbsAnimating = true;
             status.innerText = "絶対参照のセルを下に引っ張ります...";
-            
             const handleRect = handle.getBoundingClientRect();
             const gridRect = document.getElementById('spreadsheet-grid-abs').getBoundingClientRect();
-
             cursor.style.opacity = '1';
             cursor.style.left = (handleRect.left - gridRect.left + 5) + 'px';
             cursor.style.top = (handleRect.top - gridRect.top + 5) + 'px';
-
             await wait(800);
-            
             box.style.display = 'block';
             box.style.height = '200%'; 
             cursor.style.top = (handleRect.top - gridRect.top + 55) + 'px';
-            
             await wait(700);
-            
             cursor.style.opacity = '0';
             box.style.display = 'none';
-            b3.innerHTML = '<span class="formula-text">=$A$1</span>';
-            b3.classList.add('cell-selected');
-            
+            b3.innerHTML = '<span class="formula-text">=$A$1</span>'; b3.classList.add('cell-selected');
             target.classList.add('pulse', 'ring-4', 'ring-red-400', 'ring-offset-2');
-            
             status.innerHTML = "ドルマークのおかげで、場所は <span class='text-red-800 underline'>=$A$1</span> のままです！";
-            btnText.innerText = "リセットする";
-            btnIcon.innerText = "🔄";
+            btnText.innerText = "リセットする"; btnIcon.innerText = "🔄";
+            isAbsAnimating = false; isAbsFinished = true;
+        }
+
+        async function toggleSalesAnimation() {
+            if (isSalesAnimating) return;
+            const btnText = document.getElementById('sales-btn-text');
+            const status = document.getElementById('sales-status');
+            const d3 = document.getElementById('sales-d3');
+            const box = document.getElementById('autofill-box-sales');
+
+            if (isSalesFinished) {
+                d3.innerHTML = ''; d3.classList.remove('cell-selected');
+                box.style.display = 'none'; box.style.height = '100%';
+                btnText.innerText = "売上計算をオートフィル";
+                status.innerText = "リセットしました。";
+                isSalesFinished = false;
+                return;
+            }
+
+            isSalesAnimating = true;
+            status.innerText = "商品Aの数式をコピー中...";
+            box.style.display = 'block';
+            box.style.height = '200%';
+            await wait(1000);
             
-            isAbsAnimating = false;
-            isAbsFinished = true;
+            box.style.display = 'none';
+            d3.innerHTML = '<span class="formula-text">=B3*C3*(1+$E$1)</span>';
+            d3.classList.add('cell-selected');
+            
+            status.innerHTML = "商品Bの式が <span class='text-indigo-800 underline'>=B3*C3*(1+$E$1)</span> になりました！<br>単価(B)と数量(C)はズレても、税率(E1)だけはしっかり固定されています。";
+            btnText.innerText = "リセットする";
+            isSalesAnimating = false;
+            isSalesFinished = true;
         }
 
         function wait(ms) {
